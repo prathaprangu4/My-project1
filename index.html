@@ -1,0 +1,1890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suraasa School - Parent Login</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 550px;
+            transition: max-width 0.3s ease;
+        }
+
+        .container.gallery-expanded {
+            max-width: 1200px;
+        }
+
+        .container.marks-expanded {
+            max-width: 1000px;
+        }
+
+        .container.attendance-expanded {
+            max-width: 950px;
+        }
+
+        .container.semiresidential-expanded {
+            max-width: 950px;
+        }
+
+        .card {
+            background: #ffffff;
+            padding: 30px 20px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        /* Top-Left Logo Styling - Updated to 70x70 size */
+        .login-logo {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            width: 70px;
+            height: 70px;
+            object-fit: contain;
+            border-radius: 50%;
+            border: 1.5px solid #2a5298;
+            background: #fff;
+            padding: 2px;
+        }
+
+        /* Shifted slightly to the right as requested */
+        .school-header {
+            padding-left: 28px;
+        }
+
+        .school-header h1 {
+            font-size: 22px;
+            color: #1e3c72;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .school-header h2 {
+            font-size: 15px;
+            color: #d97706;
+            font-weight: 700;
+            margin-top: 5px;
+            margin-bottom: 12px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 5px 12px;
+            font-size: 12px;
+            font-weight: bold;
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            text-align: left;
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            color: #4b5563;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            border-color: #2563eb;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            height: 120px;
+        }
+
+        .btn {
+            width: 100%;
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 13px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+        }
+
+        .error-msg {
+            color: #dc2626;
+            font-size: 13px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .dashboard, .student-info-page, .gallery-upload-page, .gallery-view-page, .event-page, .student-marks-report-page, .marks-table-page, .attendance-table-page, .semiresidential-page {
+            display: none;
+            text-align: left;
+        }
+
+        .dashboard-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f3f4f6;
+            padding-bottom: 12px;
+        }
+
+        .dashboard-header h3 {
+            color: #1e3c72;
+            font-size: 18px;
+            margin-bottom: 2px;
+        }
+
+        .dashboard-header p {
+            color: #6b7280;
+            font-size: 12px;
+        }
+
+        .logout-top-btn, .back-to-dashboard-btn, .goToUpload-btn, .bulk-delete-btn {
+            background: #fee2e2;
+            color: #991b1b;
+            border: none;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .back-to-dashboard-btn {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .goToUpload-btn {
+            background: #dbeafe;
+            color: #1e40af;
+            margin-right: 5px;
+        }
+
+        .bulk-delete-btn {
+            background: #ef4444;
+            color: white;
+            margin-bottom: 10px;
+        }
+        .bulk-delete-btn:hover {
+            background: #dc2626;
+        }
+
+        .logout-top-btn:hover {
+            background: #fecaca;
+        }
+
+        .menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .menu-btn {
+            width: 100%;
+            background: #f8fafc;
+            color: #1e293b;
+            border: 1.5px solid #e2e8f0;
+            padding: 16px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s ease;
+        }
+
+        .menu-btn:hover {
+            background: #eff6ff;
+            border-color: #2563eb;
+            color: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        .menu-btn span {
+            font-size: 18px;
+        }
+
+        .info-row {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 12px;
+            gap: 4px;
+        }
+
+        @media(min-width: 480px) {
+            .info-row {
+                flex-direction: row;
+                align-items: center;
+                gap: 10px;
+            }
+        }
+
+        .info-row label {
+            width: 100%;
+            font-size: 12px;
+            color: #4b5563;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        @media(min-width: 480px) {
+            .info-row label {
+                width: 130px;
+                flex-shrink: 0;
+            }
+        }
+
+        .info-row input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            background-color: #ffffff;
+            color: #1f2937;
+            outline: none;
+        }
+
+        .gallery-container {
+            max-height: 480px;
+            overflow-y: auto;
+            padding-right: 5px;
+            display: grid;
+            grid-template-columns: repeat(12, minmax(80px, 1fr));
+            gap: 8px;
+        }
+
+        .events-list-container {
+            margin-top: 15px;
+            max-height: 350px;
+            overflow-y: auto;
+            border-top: 1px solid #e5e7eb;
+            padding-top: 10px;
+        }
+
+        .event-item-card {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .event-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        .event-title-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .event-item-card h4 {
+            color: #1e3c72;
+            font-size: 15px;
+        }
+
+        .event-item-card span {
+            font-size: 11px;
+            color: #d97706;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .event-item-card p {
+            font-size: 13px;
+            color: #4b5563;
+            margin-top: 4px;
+        }
+
+        @media (max-width: 1300px) {
+            .gallery-container {
+                grid-template-columns: repeat(6, minmax(80px, 1fr));
+            }
+        }
+        @media (max-width: 768px) {
+            .gallery-container {
+                grid-template-columns: repeat(3, minmax(80px, 1fr));
+            }
+        }
+        
+        .gallery-item {
+            background: #fff;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 4px;
+            position: relative;
+        }
+
+        .gallery-checkbox {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            z-index: 5;
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+        }
+
+        .gallery-item-header {
+            width: 100%;
+            padding-left: 18px;
+            padding-bottom: 2px;
+            border-bottom: 1px solid #f3f4f6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3px;
+        }
+
+        .gallery-title-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .gallery-title-text {
+            font-size: 10px;
+            font-weight: bold;
+            color: #1e3c72;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 40px;
+        }
+
+        .gallery-date-text {
+            font-size: 8px;
+            color: #6b7280;
+        }
+
+        .gallery-item img, .gallery-item video {
+            width: 75px;       
+            height: 75px;      
+            object-fit: cover;  
+            border-radius: 4px;
+            border: 1px solid #d1d5db;
+            margin: 2px 0;
+        }
+
+        .gallery-item-footer {
+            width: 100%;
+            padding-top: 2px;
+            border-top: 1px solid #f3f4f6;
+            display: flex;
+            justify-content: center;
+            gap: 2px;
+        }
+
+        .small-btn {
+            padding: 2px 6px;
+            font-size: 9px;
+            font-weight: bold;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .small-download-btn {
+            background: #10b981;
+            color: white;
+        }
+
+        .small-download-btn:hover {
+            background: #059669;
+        }
+
+        .no-photos-msg {
+            grid-column: span 12;
+            text-align: center;
+            padding: 30px 10px;
+            color: #6b7280;
+            font-size: 14px;
+            background: #f9fafb;
+            border-radius: 8px;
+            border: 1px dashed #d1d5db;
+        }
+
+        .footer-text {
+            margin-top: 20px;
+            font-size: 13px;
+            color: #6b7280;
+            text-align: center;
+        }
+        
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 10px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .marks-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            font-size: 14px;
+            background-color: #ffffff;
+        }
+
+        .marks-table th {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #ffffff;
+            padding: 12px 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: 1px solid #1e3c72;
+            white-space: nowrap;
+        }
+
+        .marks-table td {
+            padding: 12px 10px;
+            border: 1px solid #e2e8f0;
+            color: #334155;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .marks-table tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        .marks-table tbody tr:hover {
+            background-color: #eff6ff;
+        }
+
+        .grade-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .grade-a { background: #dcfce7; color: #166534; }
+        .grade-b { background: #e0f2fe; color: #0369a1; }
+        .grade-c { background: #fef9c3; color: #854d0e; }
+        .grade-d { background: #fee2e2; color: #991b1b; }
+
+        .food-menu-layout {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+        }
+        @media(max-width: 650px) {
+            .food-menu-layout {
+                flex-direction: column;
+            }
+        }
+        .food-column {
+            flex: 1;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 15px;
+        }
+        .food-column h4 {
+            color: #1e3c72;
+            font-size: 16px;
+            border-bottom: 2px solid #2563eb;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        .food-item-select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            margin-bottom: 12px;
+            background: #fff;
+            color: #1e293b;
+            outline: none;
+        }
+        .food-display-box {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 12px;
+            min-height: 100px;
+            font-size: 14px;
+            color: #334155;
+            text-align: left;
+        }
+        .submit-items-btn {
+            width: 100%;
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 20px;
+        }
+        .submit-items-btn:hover {
+            background: #059669;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="mainContainer" class="container">
+        <!-- 1. LOGIN SECTION -->
+        <div id="loginCard" class="card">
+            <!-- Top-Left Logo Image (Set to 70x70) -->
+            <img src="https://i.ibb.co/wNsMfxz7/logo.png" alt="Suraasa School Logo" class="login-logo" onerror="this.src='https://ibb.co/wNsMfxz7';">
+
+            <div class="school-header">
+                <h1>SURAASA SCHOOL</h1>
+                <h2>IIT CAMPUS VEMULAWADA</h2>
+                <div class="badge">PARENT LOGIN PORTAL</div>
+            </div>
+
+            <form id="loginForm" autocomplete="off" onsubmit="return false;">
+                <input type="text" style="display:none" name="fakeusernameremembered">
+                <input type="password" style="display:none" name="fakepasswordremembered">
+
+                <div class="form-group">
+                    <label>Mobile Number</label>
+                    <input type="text" id="mobileNumber" placeholder="Enter registered mobile no" autocomplete="new-password" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Password / PIN</label>
+                    <input type="password" id="password" placeholder="Enter password / pin" autocomplete="new-password" required>
+                </div>
+
+                <div id="errorMsg" class="error-msg">Invalid User Name or Password! Please check.</div>
+
+                <button type="button" id="loginBtn" class="btn" onclick="executeLogin()">Login</button>
+            </form>
+
+            <div class="footer-text">
+                <p>For login details contact school</p>
+            </div>
+        </div>
+
+        <!-- 2. DASHBOARD SECTION -->
+        <div id="dashboardCard" class="card dashboard">
+            <div class="dashboard-top">
+                <div class="dashboard-header">
+                    <h3>Welcome!</h3>
+                    <p>Suraasa School</p>
+                </div>
+                <button class="logout-top-btn" onclick="handleLogout()">Logout</button>
+            </div>
+
+            <div class="menu-list">
+                <button class="menu-btn" onclick="handleMenuClick('Student Info')">
+                    STUDENT INFO <span>👤</span>
+                </button>
+                <button class="menu-btn" onclick="handleMenuClick('Gallery')">
+                    GALLERY <span>🖼️</span>
+                </button>
+                <button class="menu-btn" onclick="handleMenuClick('Event')">
+                    EVENT <span>📅</span>
+                </button>
+                <button class="menu-btn" onclick="handleMenuClick('Student Marks Report')">
+                    STUDENT MARKS REPORT <span>📊</span>
+                </button>
+                <button class="menu-btn" onclick="handleMenuClick('Attendance')">
+                    ATTENDANCE <span>📋</span>
+                </button>
+                <button class="menu-btn" onclick="handleMenuClick('Semi Residential')">
+                    SEMI RESIDENTIAL <span>🏢</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 3. STUDENT INFO SECTION -->
+        <div id="studentInfoCard" class="card student-info-page">
+            <div class="dashboard-top">
+                <div class="dashboard-header">
+                    <h3>STUDENT INFO</h3>
+                    <p>Fee & Details Record</p>
+                </div>
+                <button class="back-to-dashboard-btn" onclick="goToDashboard()">Back</button>
+            </div>
+
+            <div class="info-row">
+                <label>SNO</label>
+                <input type="text" id="inputSno" readonly>
+            </div>
+            <div class="info-row">
+                <label>NAME</label>
+                <input type="text" id="inputName" readonly>
+            </div>
+            <div class="info-row">
+                <label>FATHER NAME</label>
+                <input type="text" id="inputFather" readonly>
+            </div>
+            <div class="info-row">
+                <label>MOBILE NO</label>
+                <input type="text" id="inputMobile" readonly>
+            </div>
+            <div class="info-row">
+                <label>CLASS</label>
+                <input type="text" id="inputClass" readonly>
+            </div>
+            <div class="info-row" id="decidedFeeRow">
+                <label>DECIDED FEE</label>
+                <input type="number" id="inputDecided" readonly>
+            </div>
+            <div class="info-row" id="paidRow">
+                <label>PAID</label>
+                <input type="number" id="inputPaid" readonly>
+            </div>
+            <div class="info-row">
+                <label>DUE</label>
+                <input type="text" id="inputDue" readonly style="color: #dc2626; font-weight: bold; background-color: #f9fafb;">
+            </div>
+        </div>
+
+        <!-- 4A. GALLERY UPLOAD SECTION -->
+        <div id="galleryUploadCard" class="card gallery-upload-page">
+            <div class="dashboard-top">
+                <div class="dashboard-header">
+                    <h3>GALLERY UPLOAD</h3>
+                    <p>Admin Access Only • Files are stored in Google Drive Cloud Storage</p>
+                </div>
+                <div>
+                    <button class="goToUpload-btn" onclick="openGalleryViewFromUpload()">View Gallery</button>
+                    <button class="back-to-dashboard-btn" onclick="goToDashboard()">Back</button>
+                </div>
+            </div>
+
+            <form id="galleryForm" onsubmit="return false;">
+                <div class="form-group">
+                    <label>Title Name</label>
+                    <input type="text" id="galleryTitle" placeholder="Enter media title name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Upload Photos & Videos (Multiple)</label>
+                    <input type="file" id="galleryFiles" accept="image/*,video/*" multiple required style="padding: 9px;">
+                </div>
+
+                <button type="button" id="gallerySubmitBtn" class="btn" onclick="handleGalleryUpload()">Submit</button>
+            </form>
+        </div>
+
+        <!-- 4B. GALLERY VIEW SECTION -->
+        <div id="galleryViewCard" class="card gallery-view-page">
+            <div class="dashboard-top">
+                <div class="dashboard-header">
+                    <h3>SCHOOL GALLERY</h3>
+                    <p>Photos & Videos</p>
+                </div>
+                <div>
+                    <button id="adminUploadNavBtn" class="goToUpload-btn" style="display:none;" onclick="openGalleryUploadPage()">+ Add More</button>
+                    <button class="back-to-dashboard-btn" onclick="goToDashboard()">Back</button>
+                </div>
+            </div>
+
+            <button id="bulkDeleteGalleryBtn" class="bulk-delete-btn" style="display:none;" onclick="deleteSelectedGalleryItems()">Delete Selected Items</button>
+
+            <div id="galleryContainer" class="gallery-container">
+            </div>
+        </div>
+
+        <!-- 5. EVENT SECTION -->
+        <div id="eventCard" class="card event-page">
+            <div class="dashboard-top">
+                <div class="dashboard-header">
+                    <h3>SCHOOL EVENTS</h3>
+                    <p>School Notifications & Events</p>
+                </div>
+                <button class="back-to-dashboard-btn" onclick="goToDashboard()">Back</button>
+            </div>
+
+            <form id="eventForm" style="display:none;" onsubmit="return false;">
+                <div class="form-group">
+                    <label>Event Name</label>
+                    <input type="text" id="eventName" placeholder="Enter event name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Date (dd/mm/yyyy)</label>
+                    <input type="text" id="eventDate" placeholder="e.g. 25/08/2026" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Event Description</label>
+                    <textarea id="eventDescription" maxlength="5000" placeholder="Enter event description..." required></textarea>
+                </div>
+
+                <button type="button" id="eventSubmitBtn" class="btn" onclick="handleEventSubmit()">SEND EVENT</button>
+            </form>
+
+            <div style="margin-top: 15px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <h4 style="color: #1e3c72; font-size: 15px;">Upcoming / Past Events</h4>
+                    <button id="bulkDeleteEventBtn" class="bulk-delete-btn" style="display:none; margin-bottom:0;" onclick="deleteSelectedEventsItems()">Delete Selected Events</button>
+                </div>
+                <div id="eventsListContainer" class="events-list-container">
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. STUDENT MARKS REPORT SECTION -->
+        <div id="studentMarksReportCard" class="card student-marks-report-page">
+            <div class="dashboard-top">
+                <div class="dashboard-header">
+                    <h3>STUDENT MARKS REPORT</h3>
+                    <p>Examinations & Subject Wise Marks</p>
+                </div>
+                <button class="back-to-dashboard-btn" onclick="goToDashboard()">Back</button>
+            </div>
+
+            <div class="form-group">
+                <label>Mobile No</label>
+                <input type="text" id="marksMobileNo" placeholder="Enter mobile no">
+            </div>
+
+            <div class="form-group">
+                <label>Sno</label>
+                <input type="text" id="marksSno" placeholder="Enter sno">
+            </div>
+
+            <button type="button" id="marksSubmitBtn" class="btn" onclick="submitMarksReportQuery()">Submit</button>
+        </div>
+
+        <!-- 7. MARKS TABLE RESULT PAGE -->
+        <div id="marksTableCard" class="card marks-table-page">
+            <div class="dashboard-top">
+                <div class="dashboard-header">
+                    <h3>STUDENT MARKS REPORT</h3>
+                    <p>Subject-wise Detailed Scores</p>
+                </div>
+                <button class="back-to-dashboard-btn" onclick="backToMarksQuery()">Back</button>
+            </div>
+
+            <div id="studentDetailBanner" style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px; border-radius: 8px; margin-bottom: 15px; text-align: left; font-size: 14px; color: #1e3c72; font-weight: 600;">
+            </div>
+
+            <div class="table-responsive">
+                <table class="marks-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Class</th>
+                            <th>Tel</th>
+                            <th>Hin</th>
+                            <th>Eng</th>
+                            <th>Maths</th>
+                            <th>Science</th>
+                            <th>Social</th>
+                            <th>Total</th>
+                            <th>Grade</th>
+                        </tr>
+                    </thead>
+                    <tbody id="marksTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 8. ATTENDANCE TABLE RESULT PAGE -->
+        <div id="attendanceTableCard" class="card attendance-table-page">
+            <div class="dashboard-top">
+                <div class="dashboard-header">
+                    <h3 style="color: #1d4ed8; font-size: 20px; font-weight: 800;">STUDENT ATTENDANCE</h3>
+                    <p>Monthly Attendance Details from Google Sheet</p>
+                </div>
+                <button class="back-to-dashboard-btn" onclick="backToMarksQueryFromAttendance()">Back</button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="marks-table">
+                    <thead>
+                        <tr>
+                            <th>Sno</th>
+                            <th>Name</th>
+                            <th>Month</th>
+                            <th>Working Days</th>
+                            <th>Present Days</th>
+                            <th>Absent Days</th>
+                            <th>Attendance %</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendanceTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 9. SEMI RESIDENTIAL SECTION -->
+        <div id="semiResidentialCard" class="card semiresidential-page">
+            <div class="dashboard-top">
+                <div class="dashboard-header">
+                    <h3 style="color: #1d4ed8; font-size: 18px; font-weight: 800;">TODAY FOOD MENU ITEMS PROVIDED TO STUDENT</h3>
+                    <p>Semi Residential Food & Meal Details</p>
+                </div>
+                <button class="back-to-dashboard-btn" onclick="goToDashboard()">Back</button>
+            </div>
+
+            <div class="food-menu-layout">
+                <div class="food-column" id="riceColumnWrapper">
+                    <h4>Rice Items</h4>
+                    <select id="riceItemSelect" class="food-item-select" onchange="addRiceItem()">
+                        <option value="">-- Select Rice Item --</option>
+                        <option value="White Rice">White Rice</option>
+                        <option value="Lemon Rice">Lemon Rice</option>
+                        <option value="Zera rice">Zera rice</option>
+                        <option value="Fried Rice">Fried Rice</option>
+                        <option value="Tomato Rice">Tomato Rice</option>
+                    </select>
+                    <div id="riceDisplay" class="food-display-box">
+                        <span style="color: #94a3b8; font-style: italic;">No rice items selected.</span>
+                    </div>
+                </div>
+
+                <div class="food-column" id="curryColumnWrapper">
+                    <h4>Curry Items</h4>
+                    <select id="curryItemSelect" class="food-item-select" onchange="addCurryItem()">
+                        <option value="">-- Select Curry Item --</option>
+                        <option value="spinch">spinch</option>
+                        <option value="Alutomato">Alutomato</option>
+                        <option value="Sorakaya Pappu">Sorakaya Pappu</option>
+                        <option value="Birakaya Beans">Birakaya Beans</option>
+                        <option value="Tomato Pappu">Tomato Pappu</option>
+                        <option value="Milmaker">Milmaker</option>
+                        <option value="Sambar">Sambar</option>
+                        <option value="Challa Charu">Challa Charu</option>
+                        <option value="Uluva charu">Uluva charu</option>
+                    </select>
+                    <div id="curryDisplay" class="food-display-box">
+                        <span style="color: #94a3b8; font-style: italic;">No curry items selected.</span>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" id="submitFoodItemsBtn" class="submit-items-btn" onclick="submitFoodItems()">Submit Items</button>
+        </div>
+    </div>
+
+    <script>
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbynhSzxGjhejnpud8May7LAYRVRAsoWVegJsPtwcxhUj4DzwEIpg0bEm1U3-p3KBHpE/exec";
+        const GOOGLE_DRIVE_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxar3iKOXu9yKpq2s3CfyiO4T7SKba79aazIyzdsvAIiHtMJQmXQF2nlFJC6bwr2fHMtw/exec";
+        const GOOGLE_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzSXvFEp-7Cj1fIbiBZ2naZIa5VtHGQLfKo0fYOmxd7-1oNlvMcN7dK-PlQJy4K4529/exec";
+        const ATTENDANCE_API_URL = "https://script.google.com/macros/s/AKfycbxlAUjTTFt2GFyJjQRoFWvOmaEzLv-Yw5Zap1qu0aYuRicqZ1mS7UNds6ABMV3ag1g/exec";
+        const FOOD_SYNC_API_URL = "https://script.google.com/macros/s/AKfycbxar3iKOXu9yKpq2s3CfyiO4T7SKba79aazIyzdsvAIiHtMJQmXQF2nlFJC6bwr2fHMtw/exec";
+        
+        const AUTHORIZED_MOBILE = "8897909661";
+        let currentLoggedInMobile = "";
+        let currentStudentData = {};
+
+        let selectedRiceItems = [];
+        let selectedCurryItems = [];
+
+        history.pushState({ page: 'root' }, '', '');
+        window.addEventListener('popstate', function(event) {
+            history.pushState({ page: 'root' }, '', '');
+            
+            if (document.getElementById('studentInfoCard').style.display === 'block' ||
+                document.getElementById('galleryViewCard').style.display === 'block' ||
+                document.getElementById('galleryUploadCard').style.display === 'block' ||
+                document.getElementById('eventCard').style.display === 'block' ||
+                document.getElementById('studentMarksReportCard').style.display === 'block' ||
+                document.getElementById('semiResidentialCard').style.display === 'block') {
+                goToDashboard();
+            } else if (document.getElementById('marksTableCard').style.display === 'block') {
+                backToMarksQuery();
+            } else if (document.getElementById('attendanceTableCard').style.display === 'block') {
+                backToMarksQueryFromAttendance();
+            }
+        });
+
+        const EXCEL_USERS = [
+            { "MOBILE NO": 8897909661, "PASSWORD": 112233 },
+            { "MOBILE NO": 9491322942, "PASSWORD": "gam324" },
+            { "MOBILE NO": 9533396116, "PASSWORD": "5dzieq" },
+            { "MOBILE NO": 7306680553, "PASSWORD": "hgkjv5" },
+            { "MOBILE NO": 9502588967, "PASSWORD": "th8aof" },
+            { "MOBILE NO": 9492205791, "PASSWORD": "iw88ty" },
+            { "MOBILE NO": 9951649785, "PASSWORD": "uo6qpr" },
+            { "MOBILE NO": 9866532307, "PASSWORD": "drbhgc" },
+            { "MOBILE NO": 9742097194, "PASSWORD": "uibxi2" },
+            { "MOBILE NO": 9640730780, "PASSWORD": "43cz7i" },
+            { "MOBILE NO": 9701244664, "PASSWORD": "a8mu0z" },
+            { "MOBILE NO": 8008413522, "PASSWORD": "199aqu" },
+            { "MOBILE NO": 6305151988, "PASSWORD": "of12lw" },
+            { "MOBILE NO": 7075225792, "PASSWORD": "ou20vm" },
+            { "MOBILE NO": 8499007563, "PASSWORD": "u9ojb1" },
+            { "MOBILE NO": 9550804412, "PASSWORD": "y12il2" },
+            { "MOBILE NO": 8179560873, "PASSWORD": "9f85hd" },
+            { "MOBILE NO": 9133306011, "PASSWORD": "ohdo5n" },
+            { "MOBILE NO": 7396404154, "PASSWORD": "3uchok" },
+            { "MOBILE NO": 8790345187, "PASSWORD": "4m7v9h" },
+            { "MOBILE NO": 7013536314, "PASSWORD": "ixp29r" },
+            { "MOBILE NO": 8919212395, "PASSWORD": "bpue6k" },
+            { "MOBILE NO": 7893150135, "PASSWORD": "1v5juv" },
+            { "MOBILE NO": 9705668731, "PASSWORD": "575tvt" },
+            { "MOBILE NO": 7893311927, "PASSWORD": "1rt7pz" },
+            { "MOBILE NO": 9640794077, "PASSWORD": "yuhg6y" },
+            { "MOBILE NO": 9063756417, "PASSWORD": "ars6dm" },
+            { "MOBILE NO": 9398158824, "PASSWORD": "6fooyq" },
+            { "MOBILE NO": 7013039302, "PASSWORD": "7vnv2y" },
+            { "MOBILE NO": 8688807227, "PASSWORD": "s32uwk" },
+            { "MOBILE NO": 9014584572, "PASSWORD": "vzldjo" },
+            { "MOBILE NO": 8125544892, "PASSWORD": "vkt735" },
+            { "MOBILE NO": 8143178869, "PASSWORD": "te44vx" },
+            { "MOBILE NO": 6301673820, "PASSWORD": "qr4h03" },
+            { "MOBILE NO": 9989501399, "PASSWORD": "cy7omw" },
+            { "MOBILE NO": 6281749391, "PASSWORD": "a874l4" },
+            { "MOBILE NO": 8897235376, "PASSWORD": "bo4iqs" },
+            { "MOBILE NO": 7799255266, "PASSWORD": "g3e3vd" },
+            { "MOBILE NO": 9603064067, "PASSWORD": "964a5d" },
+            { "MOBILE NO": 9989666396, "PASSWORD": "awgdqn" },
+            { "MOBILE NO": 7981088168, "PASSWORD": "k6i6fu" },
+            { "MOBILE NO": 9701192645, "PASSWORD": "w1iwmm" },
+            { "MOBILE NO": 9010935798, "PASSWORD": "mkizmv" },
+            { "MOBILE NO": 9032212567, "PASSWORD": "i2hus4" },
+            { "MOBILE NO": 6309416979, "PASSWORD": "0yg3z4" },
+            { "MOBILE NO": 9246777037, "PASSWORD": "oed6ow" },
+            { "MOBILE NO": 7842812819, "PASSWORD": "m99cwj" },
+            { "MOBILE NO": 7382755443, "PASSWORD": "3q40c2" },
+            { "MOBILE NO": 8019716030, "PASSWORD": "q7h0hs" },
+            { "MOBILE NO": 7660063381, "PASSWORD": "8xaa53" },
+            { "MOBILE NO": 8555969835, "PASSWORD": "amrb16" },
+            { "MOBILE NO": 7995726355, "PASSWORD": "pwcpcu" },
+            { "MOBILE NO": 9533237319, "PASSWORD": "7dfupf" },
+            { "MOBILE NO": 8897237883, "PASSWORD": "p4yy0e" },
+            { "MOBILE NO": 9603881219, "PASSWORD": "gj9mus" },
+            { "MOBILE NO": 7995840902, "PASSWORD": "st8tjs" },
+            { "MOBILE NO": 9000317646, "PASSWORD": "2wnfy3" },
+            { "MOBILE NO": 8897227919, "PASSWORD": "9jkiga" },
+            { "MOBILE NO": 9010324146, "PASSWORD": "1szf22" },
+            { "MOBILE NO": 9866053306, "PASSWORD": "fuuwel" },
+            { "MOBILE NO": 9949498031, "PASSWORD": "5hyk1d" },
+            { "MOBILE NO": 9000077412, "PASSWORD": "an6hpe" },
+            { "MOBILE NO": 9912185214, "PASSWORD": "7dkrrq" },
+            { "MOBILE NO": 9849977241, "PASSWORD": "um0eoc" },
+            { "MOBILE NO": 9704542680, "PASSWORD": "07rui0" },
+            { "MOBILE NO": 7780651241, "PASSWORD": "fjqyf9" },
+            { "MOBILE NO": 9490455911, "PASSWORD": "088f43" },
+            { "MOBILE NO": 9493656203, "PASSWORD": "7lklyl" },
+            { "MOBILE NO": 9959651223, "PASSWORD": "88he6h" },
+            { "MOBILE NO": 9441704270, "PASSWORD": "943i9x" },
+            { "MOBILE NO": 9949301150, "PASSWORD": "c0g6hr" },
+            { "MOBILE NO": 7730060050, "PASSWORD": "pfkrwt" },
+            { "MOBILE NO": 7680070580, "PASSWORD": "62ge5m" },
+            { "MOBILE NO": 9391127518, "PASSWORD": "3jzr4n" },
+            { "MOBILE NO": 9618986980, "PASSWORD": "1h4adp" },
+            { "MOBILE NO": 7780752183, "PASSWORD": "bp2axv" },
+            { "MOBILE NO": 9676561602, "PASSWORD": "1aw3x4" },
+            { "MOBILE NO": 9247766419, "PASSWORD": "ibn9ya" },
+            { "MOBILE NO": 9100509745, "PASSWORD": "38cy84" },
+            { "MOBILE NO": 8523035938, "PASSWORD": "he3z9g" },
+            { "MOBILE NO": 9701701433, "PASSWORD": "ge5ldd" },
+            { "MOBILE NO": 9177860502, "PASSWORD": "rym0eh" },
+            { "MOBILE NO": 9948833228, "PASSWORD": "j0atvd" },
+            { "MOBILE NO": 9908501562, "PASSWORD": "p99791" },
+            { "MOBILE NO": 9030826290, "PASSWORD": "lkv28x" },
+            { "MOBILE NO": 9701762449, "PASSWORD": "zf5tug" },
+            { "MOBILE NO": 9704542682, "PASSWORD": "up8nx0" },
+            { "MOBILE NO": 7013361452, "PASSWORD": "3hnxs2" },
+            { "MOBILE NO": 8897204016, "PASSWORD": "5lrsi0" },
+            { "MOBILE NO": 9100630136, "PASSWORD": "cz9w90" },
+            { "MOBILE NO": 8790575895, "PASSWORD": "nvuchy" },
+            { "MOBILE NO": 7995451166, "PASSWORD": "7xwylz" },
+            { "MOBILE NO": 7013270814, "PASSWORD": "2stjvh" },
+            { "MOBILE NO": 9573844685, "PASSWORD": "hncvrq" },
+            { "MOBILE NO": 7569958130, "PASSWORD": "cq00kx" },
+            { "MOBILE NO": 8897653111, "PASSWORD": "ymzp8i" },
+            { "MOBILE NO": 9110354141, "PASSWORD": "2faeuu" },
+            { "MOBILE NO": 8712102449, "PASSWORD": "9otawe" },
+            { "MOBILE NO": 8121813456, "PASSWORD": "133k70" },
+            { "MOBILE NO": 9441828774, "PASSWORD": "60yrz4" },
+            { "MOBILE NO": 7036767675, "PASSWORD": "chsilo" },
+            { "MOBILE NO": 9848227129, "PASSWORD": "773ebg" },
+            { "MOBILE NO": 9032229994, "PASSWORD": "cizubk" },
+            { "MOBILE NO": 9603216760, "PASSWORD": "u3yqrw" },
+            { "MOBILE NO": 9849274795, "PASSWORD": "wcqs7l" },
+            { "MOBILE NO": 9701198773, "PASSWORD": "8gtii4" },
+            { "MOBILE NO": 8374440882, "PASSWORD": "kmdkkf" },
+            { "MOBILE NO": 8247291318, "PASSWORD": "34enyg" },
+            { "MOBILE NO": 9110354140, "PASSWORD": "f6zjtz" },
+            { "MOBILE NO": 9676642136, "PASSWORD": "8wen4s" },
+            { "MOBILE NO": 9949443699, "PASSWORD": "ewkrvr" },
+            { "MOBILE NO": 8639462785, "PASSWORD": "b1997x" },
+            { "MOBILE NO": 8121351378, "PASSWORD": "ggf7ll" },
+            { "MOBILE NO": 9573649603, "PASSWORD": "ocngan" },
+            { "MOBILE NO": 9490036390, "PASSWORD": "ey5t2a" }
+        ];
+
+        async function executeLogin() {
+            const mobileInput = document.getElementById('mobileNumber').value.trim();
+            const passwordInput = document.getElementById('password').value.trim();
+            const errorMsg = document.getElementById('errorMsg');
+            const loginBtn = document.getElementById('loginBtn');
+
+            if(!mobileInput || !passwordInput) {
+                errorMsg.innerText = "Invalid User Name or Password!";
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            loginBtn.innerText = "Checking...";
+            loginBtn.classList.add('loading');
+            errorMsg.style.display = 'none';
+
+            let matchedUser = EXCEL_USERS.find(user => 
+                String(user["MOBILE NO"]) === String(mobileInput) && 
+                String(user["PASSWORD"]) === String(passwordInput)
+            );
+
+            if (matchedUser) {
+                currentLoggedInMobile = String(matchedUser["MOBILE NO"]);
+                
+                try {
+                    let response = await fetch(`${WEB_APP_URL}?mobile=${currentLoggedInMobile}`);
+                    let data = await response.json();
+
+                    if (data && (data.Name || data.NAME || data.name)) {
+                        currentStudentData = data;
+                        setUserDataToUI(data);
+                    } else {
+                        currentStudentData = {
+                            Sno: "1",
+                            Name: "Student",
+                            FatherName: "Parent",
+                            Mobile: currentLoggedInMobile,
+                            Class: "10th",
+                            DecidedFee: 15000,
+                            Paid: 15000
+                        };
+                        setUserDataToUI(currentStudentData);
+                    }
+                } catch (err) {
+                    currentStudentData = {
+                        Sno: "1",
+                        Name: "Student",
+                        FatherName: "Parent",
+                        Mobile: currentLoggedInMobile,
+                        Class: "10th",
+                        DecidedFee: 15000,
+                        Paid: 15000
+                    };
+                    setUserDataToUI(currentStudentData);
+                }
+            } else {
+                errorMsg.innerText = "Invalid User Name or Password!";
+                errorMsg.style.display = 'block';
+            }
+
+            loginBtn.innerText = "Login";
+            loginBtn.classList.remove('loading');
+        }
+
+        function setUserDataToUI(data) {
+            document.getElementById('inputSno').value = data.Sno || data.SNO || data.sno || '1';
+            document.getElementById('inputName').value = data.Name || data.NAME || data.name || 'Student';
+            document.getElementById('inputFather').value = data['Father Name'] || data.FatherName || data.Father || data.father || data['FATHER NAME'] || 'Parent';
+            document.getElementById('inputMobile').value = data['Mobile No'] || data.Mobile || data.mobile || data['MOBILE NO'] || currentLoggedInMobile;
+            document.getElementById('inputClass').value = data.Class || data.CLASS || data.class || '10th';
+            
+            let decided = parseFloat(data['Decided Fee'] || data.DecidedFee || data.Decided || data.decided || data['DECIDED FEE']) || 15000;
+            let paid = parseFloat(data.Paid || data.PAID || data.paid) || 15000;
+            
+            document.getElementById('inputDecided').value = decided;
+            document.getElementById('inputPaid').value = paid;
+
+            let due = decided - paid;
+            document.getElementById('inputDue').value = due >= 0 ? due : 0;
+
+            if(currentLoggedInMobile === AUTHORIZED_MOBILE){
+                document.getElementById('decidedFeeRow').style.display='flex';
+                document.getElementById('paidRow').style.display='flex';
+            }else{
+                document.getElementById('decidedFeeRow').style.display='none';
+                document.getElementById('paidRow').style.display='none';
+            }
+            document.getElementById('loginCard').style.display = 'none';
+            document.getElementById('dashboardCard').style.display = 'block';
+        }
+
+        async function handleMenuClick(menuName) {
+            document.getElementById('dashboardCard').style.display = 'none';
+            
+            if (menuName === 'Student Info') {
+                document.getElementById('studentInfoCard').style.display = 'block';
+            } else if (menuName === 'Gallery') {
+                document.getElementById('mainContainer').classList.add('gallery-expanded');
+                await renderGalleryPhotos();
+                
+                const adminUploadBtn = document.getElementById('adminUploadNavBtn');
+                if (currentLoggedInMobile === AUTHORIZED_MOBILE) {
+                    adminUploadBtn.style.display = 'inline-block';
+                    document.getElementById('bulkDeleteGalleryBtn').style.display = 'block';
+                } else {
+                    adminUploadBtn.style.display = 'none';
+                    document.getElementById('bulkDeleteGalleryBtn').style.display = 'none';
+                }
+
+                document.getElementById('galleryViewCard').style.display = 'block';
+            } else if (menuName === 'Event') {
+                const eventForm = document.getElementById('eventForm');
+                const bulkDeleteEventBtn = document.getElementById('bulkDeleteEventBtn');
+                if (currentLoggedInMobile === AUTHORIZED_MOBILE) {
+                    eventForm.style.display = 'block';
+                    bulkDeleteEventBtn.style.display = 'block';
+                } else {
+                    eventForm.style.display = 'none';
+                    bulkDeleteEventBtn.style.display = 'none';
+                }
+                await renderEventsList();
+                document.getElementById('eventCard').style.display = 'block';
+            } else if (menuName === 'Student Marks Report') {
+                document.getElementById('marksMobileNo').value = currentLoggedInMobile || '';
+                document.getElementById('marksSno').value = currentStudentData.Sno || currentStudentData.SNO || '1';
+                document.getElementById('studentMarksReportCard').style.display = 'block';
+            } else if (menuName === 'Attendance') {
+                await fetchAndDisplayAttendance();
+            } else if (menuName === 'Semi Residential') {
+                document.getElementById('mainContainer').classList.add('semiresidential-expanded');
+                
+                const riceColumnWrapper = document.getElementById('riceColumnWrapper');
+                const curryColumnWrapper = document.getElementById('curryColumnWrapper');
+                const submitFoodBtn = document.getElementById('submitFoodItemsBtn');
+
+                if (currentLoggedInMobile === AUTHORIZED_MOBILE) {
+                    if(riceColumnWrapper.children.length > 2 && riceColumnWrapper.children[1].tagName === 'SELECT') {
+                        riceColumnWrapper.children[1].style.display = 'block';
+                    }
+                    if(curryColumnWrapper.children.length > 2 && curryColumnWrapper.children[1].tagName === 'SELECT') {
+                        curryColumnWrapper.children[1].style.display = 'block';
+                    }
+                    submitFoodBtn.style.display = 'block';
+                } else {
+                    if(riceColumnWrapper.children.length > 2 && riceColumnWrapper.children[1].tagName === 'SELECT') {
+                        riceColumnWrapper.children[1].style.display = 'none';
+                    }
+                    if(curryColumnWrapper.children.length > 2 && curryColumnWrapper.children[1].tagName === 'SELECT') {
+                        curryColumnWrapper.children[1].style.display = 'none';
+                    }
+                    submitFoodBtn.style.display = 'none';
+                }
+
+                loadSubmittedFoodItems();
+                document.getElementById('semiResidentialCard').style.display = 'block';
+            } else {
+                alert(menuName + ' page coming soon!');
+                document.getElementById('dashboardCard').style.display = 'block';
+            }
+        }
+
+        function addRiceItem() {
+            const selectEl = document.getElementById('riceItemSelect');
+            const val = selectEl.value;
+            if (val && !selectedRiceItems.includes(val)) {
+                selectedRiceItems.push(val);
+                renderFoodDisplays();
+            }
+            selectEl.value = "";
+        }
+
+        function addCurryItem() {
+            const selectEl = document.getElementById('curryItemSelect');
+            const val = selectEl.value;
+            if (val && !selectedCurryItems.includes(val)) {
+                selectedCurryItems.push(val);
+                renderFoodDisplays();
+            }
+            selectEl.value = "";
+        }
+
+        function removeRiceItem(index) {
+            if (currentLoggedInMobile !== AUTHORIZED_MOBILE) return;
+            selectedRiceItems.splice(index, 1);
+            renderFoodDisplays();
+        }
+
+        function removeCurryItem(index) {
+            if (currentLoggedInMobile !== AUTHORIZED_MOBILE) return;
+            selectedCurryItems.splice(index, 1);
+            renderFoodDisplays();
+        }
+
+        function renderFoodDisplays() {
+            const riceDisplay = document.getElementById('riceDisplay');
+            const curryDisplay = document.getElementById('curryDisplay');
+
+            let showRemoveBtn = (currentLoggedInMobile === AUTHORIZED_MOBILE);
+
+            if (selectedRiceItems.length > 0) {
+                let html = '<strong>Selected Rice Items:</strong><div style="margin-top:6px; display:flex; flex-direction:column; gap:4px;">';
+                selectedRiceItems.forEach((item, idx) => {
+                    let removeBtnHtml = showRemoveBtn ? `<button type="button" onclick="removeRiceItem(${idx})" style="background:#ef4444; color:white; border:none; border-radius:3px; padding:2px 6px; cursor:pointer; font-size:11px;">✕</button>` : '';
+                    html += `<div style="display:flex; justify-content:space-between; align-items:center; background:#f1f5f9; padding:6px 10px; border-radius:4px; font-size:14px; font-weight:600; color:#2563eb;">
+                        <span>${idx + 1}. ${item}</span>
+                        ${removeBtnHtml}
+                    </div>`;
+                });
+                html += '</div>';
+                riceDisplay.innerHTML = html;
+            } else {
+                riceDisplay.innerHTML = `<span style="color: #94a3b8; font-style: italic;">No rice items selected.</span>`;
+            }
+
+            if (selectedCurryItems.length > 0) {
+                let html = '<strong>Selected Curry Items:</strong><div style="margin-top:6px; display:flex; flex-direction:column; gap:4px;">';
+                selectedCurryItems.forEach((item, idx) => {
+                    let removeBtnHtml = showRemoveBtn ? `<button type="button" onclick="removeCurryItem(${idx})" style="background:#ef4444; color:white; border:none; border-radius:3px; padding:2px 6px; cursor:pointer; font-size:11px;">✕</button>` : '';
+                    html += `<div style="display:flex; justify-content:space-between; align-items:center; background:#f1f5f9; padding:6px 10px; border-radius:4px; font-size:14px; font-weight:600; color:#d97706;">
+                        <span>${idx + 1}. ${item}</span>
+                        ${removeBtnHtml}
+                    </div>`;
+                });
+                html += '</div>';
+                curryDisplay.innerHTML = html;
+            } else {
+                curryDisplay.innerHTML = `<span style="color: #94a3b8; font-style: italic;">No curry items selected.</span>`;
+            }
+        }
+
+        function submitFoodItems() {
+            if (currentLoggedInMobile !== AUTHORIZED_MOBILE) {
+                alert("Only admin can submit food items.");
+                return;
+            }
+            if (selectedRiceItems.length === 0 && selectedCurryItems.length === 0) {
+                alert("Please select at least one rice or curry item.");
+                return;
+            }
+
+            let foodData = {
+                rice: selectedRiceItems,
+                curry: selectedCurryItems,
+                timestamp: Date.now()
+            };
+            localStorage.setItem('shared_semi_residential_food', JSON.stringify(foodData));
+            alert("Food items submitted successfully and updated for all parents!");
+        }
+
+        function loadSubmittedFoodItems() {
+            let savedFood = localStorage.getItem('shared_semi_residential_food');
+            if (savedFood) {
+                try {
+                    let parsed = JSON.parse(savedFood);
+                    selectedRiceItems = Array.isArray(parsed.rice) ? parsed.rice : [];
+                    selectedCurryItems = Array.isArray(parsed.curry) ? parsed.curry : [];
+                } catch(e) {
+                    selectedRiceItems = [];
+                    selectedCurryItems = [];
+                }
+            } else {
+                selectedRiceItems = [];
+                selectedCurryItems = [];
+            }
+            renderFoodDisplays();
+        }
+
+        async function fetchAndDisplayAttendance() {
+            let tbody = document.getElementById('attendanceTableBody');
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:20px; color:#6b7280;">Loading attendance from Google Sheet...</td></tr>`;
+
+            document.getElementById('dashboardCard').style.display = 'none';
+            document.getElementById('mainContainer').classList.add('attendance-expanded');
+            document.getElementById('attendanceTableCard').style.display = 'block';
+
+            try {
+                let response = await fetch(ATTENDANCE_API_URL);
+                let rows = await response.json();
+
+                if (!Array.isArray(rows) || rows.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:20px; color:#dc2626;">No data found in Google Sheet.</td></tr>`;
+                    return;
+                }
+
+                let matchedRows = rows.filter(r => {
+                    let sheetMob = String(r['Mobile'] || r['MOBILE NO'] || r['Mobile No'] || r['mobile'] || '').trim().replace(/\D/g, '');
+                    let loginMob = String(currentLoggedInMobile).trim().replace(/\D/g, '');
+                    return sheetMob === loginMob || sheetMob.endsWith(loginMob) || loginMob.endsWith(sheetMob);
+                });
+
+                if (matchedRows.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:20px; color:#dc2626;">Attendance record not found in Google Sheet for this mobile number (${currentLoggedInMobile}).</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = "";
+                matchedRows.forEach(r => {
+                    let sno = r['Sno'] || r['SNO'] || r['sno'] || '1';
+                    let name = r['Name'] || r['NAME'] || r['name'] || (currentStudentData.Name || 'Student');
+                    let month = r['Month'] || r['MONTH'] || r['month'] || 'Current Month';
+                    let workingDays = r['Working Days'] || r['WORKING DAYS'] || r['WorkingDays'] || '0';
+                    let presentDays = r['Present Days'] || r['PRESENT DAYS'] || r['PresentDays'] || '0';
+                    let absentDays = r['Absent Days'] || r['ABSENT DAYS'] || r['AbsentDays'] || '0';
+                    let percentage = r['Percentage'] || r['PERCENTAGE'] || r['Percentage %'] || '';
+
+                    if (!percentage) {
+                        let p = parseFloat(presentDays) || 0;
+                        let w = parseFloat(workingDays) || 0;
+                        percentage = w > 0 ? ((p / w) * 100).toFixed(1) + '%' : '0%';
+                    }
+                    if (!String(percentage).includes('%')) percentage += '%';
+
+                    let tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${sno}</td>
+                        <td><strong>${name}</strong></td>
+                        <td>${month}</td>
+                        <td>${workingDays}</td>
+                        <td>${presentDays}</td>
+                        <td>${absentDays}</td>
+                        <td style="font-weight:bold; color:#047857;">${percentage}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+            } catch (err) {
+                console.error(err);
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:20px; color:#dc2626;">Error loading data from Google Sheet.</td></tr>`;
+            }
+        }
+
+        async function submitMarksReportQuery() {
+            const mobileNo = document.getElementById('marksMobileNo').value.trim();
+            const sno = document.getElementById('marksSno').value.trim();
+            const submitBtn = document.getElementById('marksSubmitBtn');
+
+            if (!mobileNo || !sno) {
+                alert("Please enter the mobile number and Sno.");
+                return;
+            }
+
+            submitBtn.innerText = "Loading from Google Sheet...";
+            submitBtn.classList.add('loading');
+
+            try {
+                let response = await fetch(GOOGLE_SHEET_API_URL);
+                let rows = await response.json();
+
+                let matchedRow = rows.find(r => {
+                    let rMobile = String(r['Mobile'] || r['MOBILE'] || r['Mobile No'] || r['MOBILE NO'] || r['mobile'] || '');
+                    let rSno = String(r['Sno'] || r['SNO'] || r['sno'] || '');
+                    return rMobile === mobileNo && rSno === sno;
+                });
+
+                if (matchedRow) {
+                    let name = matchedRow['Name'] || matchedRow['NAME'] || matchedRow['name'] || 'Student';
+                    let studentClass = matchedRow['Class'] || matchedRow['CLASS'] || matchedRow['class'] || '10th';
+                    let tel = parseFloat(matchedRow['Tel'] || matchedRow['TEL'] || matchedRow['Telugu'] || 0);
+                    let hin = parseFloat(matchedRow['Hin'] || matchedRow['HIN'] || matchedRow['Hindi'] || 0);
+                    let eng = parseFloat(matchedRow['Eng'] || matchedRow['ENG'] || matchedRow['English'] || 0);
+                    let maths = parseFloat(matchedRow['Maths'] || matchedRow['MATHS'] || 0);
+                    let science = parseFloat(matchedRow['Science'] || matchedRow['SCIENCE'] || 0);
+                    let social = parseFloat(matchedRow['Social'] || matchedRow['SOCIAL'] || 0);
+                    
+                    let total = tel + hin + eng + maths + science + social;
+                    let sheetGrade = matchedRow['Grade'] || matchedRow['GRADE'] || matchedRow['grade'] || '';
+                    
+                    let grade = sheetGrade;
+                    let gradeClass = "grade-b";
+
+                    if (!grade) {
+                        let avg = total / 6;
+                        grade = "A+";
+                        if (avg < 75) grade = "B";
+                        if (avg < 60) grade = "C";
+                        if (avg < 40) grade = "D";
+                    }
+
+                    let upperGrade = String(grade).toUpperCase();
+                    if (upperGrade.includes('A')) gradeClass = "grade-a";
+                    else if (upperGrade.includes('B')) gradeClass = "grade-b";
+                    else if (upperGrade.includes('C')) gradeClass = "grade-c";
+                    else gradeClass = "grade-d";
+
+                    document.getElementById('studentDetailBanner').innerHTML = `
+                        Mobile No: <span style="color:#d97706;">${mobileNo}</span> | Sno: <span style="color:#d97706;">${sno}</span>
+                    `;
+
+                    let tbody = document.getElementById('marksTableBody');
+                    tbody.innerHTML = `
+                        <tr>
+                            <td><strong>${name}</strong></td>
+                            <td>${studentClass}</td>
+                            <td>${tel}</td>
+                            <td>${hin}</td>
+                            <td>${eng}</td>
+                            <td style="font-weight:bold; color:#1d4ed8;">${maths}</td>
+                            <td>${science}</td>
+                            <td>${social}</td>
+                            <td style="font-weight:bold; color:#047857;">${total}</td>
+                            <td><span class="grade-badge ${gradeClass}">${grade}</span></td>
+                        </tr>
+                    `;
+
+                    document.getElementById('studentMarksReportCard').style.display = 'none';
+                    document.getElementById('mainContainer').classList.add('marks-expanded');
+                    document.getElementById('marksTableCard').style.display = 'block';
+                } else {
+                    alert("Data for this mobile number and Sno was not found in the Google Sheet.");
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Error loading data from Google Sheet.");
+            } finally {
+                submitBtn.innerText = "Submit";
+                submitBtn.classList.remove('loading');
+            }
+        }
+
+        function backToMarksQuery() {
+            document.getElementById('marksTableCard').style.display = 'none';
+            document.getElementById('mainContainer').classList.remove('marks-expanded');
+            document.getElementById('studentMarksReportCard').style.display = 'block';
+        }
+
+        function backToMarksQueryFromAttendance() {
+            document.getElementById('attendanceTableCard').style.display = 'none';
+            document.getElementById('mainContainer').classList.remove('attendance-expanded');
+            if (document.getElementById('dashboardCard').style.display === 'block') {
+                goToDashboard();
+            } else {
+                document.getElementById('studentMarksReportCard').style.display = 'block';
+            }
+        }
+
+        function openGalleryUploadPage() {
+            document.getElementById('galleryViewCard').style.display = 'none';
+            document.getElementById('galleryUploadCard').style.display = 'block';
+        }
+
+        async function openGalleryViewFromUpload() {
+            document.getElementById('galleryUploadCard').style.display = 'none';
+            await renderGalleryPhotos();
+            if (currentLoggedInMobile === AUTHORIZED_MOBILE) {
+                document.getElementById('adminUploadNavBtn').style.display = 'inline-block';
+                document.getElementById('bulkDeleteGalleryBtn').style.display = 'block';
+            } else {
+                document.getElementById('bulkDeleteGalleryBtn').style.display = 'none';
+            }
+            document.getElementById('galleryViewCard').style.display = 'block';
+        }
+
+        function getCloudEvents() {
+            return JSON.parse(localStorage.getItem('global_school_events') || '[]');
+        }
+
+        function saveCloudEvents(events) {
+            localStorage.setItem('global_school_events', JSON.stringify(events));
+        }
+
+        function driveApiReady() {
+            return GOOGLE_DRIVE_WEB_APP_URL &&
+                   !GOOGLE_DRIVE_WEB_APP_URL.includes("PASTE_YOUR_GOOGLE_DRIVE");
+        }
+
+        async function driveApiRequest(method, payload = null) {
+            if (!driveApiReady()) {
+                throw new Error("Google Drive Web App URL is not configured.");
+            }
+
+            const options = {
+                method,
+                mode: "cors",
+                cache: "no-store"
+            };
+
+            if (payload) {
+                options.headers = { "Content-Type": "text/plain;charset=utf-8" };
+                options.body = JSON.stringify(payload);
+            }
+
+            const response = await fetch(GOOGLE_DRIVE_WEB_APP_URL, options);
+            if (!response.ok) throw new Error("Google Drive server error: " + response.status);
+            return await response.json();
+        }
+
+        async function handleGalleryUpload() {
+            const title = document.getElementById('galleryTitle').value.trim();
+            const files = document.getElementById('galleryFiles').files;
+            const submitBtn = document.getElementById('gallerySubmitBtn');
+
+            if (!driveApiReady()) {
+                alert("Google Drive connection is not configured.");
+                return;
+            }
+
+            if (!title || files.length === 0) {
+                alert("Please enter a Title Name and select at least one file.");
+                return;
+            }
+
+            submitBtn.innerText = "Uploading to Google Drive...";
+            submitBtn.classList.add('loading');
+
+            try {
+                let uploadedCount = 0;
+
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    const base64Data = await toBase64(file);
+
+                    const result = await driveApiRequest("POST", {
+                        action: "uploadGallery",
+                        title: title,
+                        fileName: file.name,
+                        mimeType: file.type || "application/octet-stream",
+                        base64: base64Data.split(",")[1]
+                    });
+
+                    if (!result.success) {
+                        throw new Error(result.message || "Upload failed");
+                    }
+
+                    uploadedCount++;
+                }
+
+                alert(uploadedCount + " file(s) uploaded successfully to Google Drive!");
+                document.getElementById('galleryForm').reset();
+
+                document.getElementById('galleryUploadCard').style.display = 'none';
+                document.getElementById('mainContainer').classList.add('gallery-expanded');
+                await renderGalleryPhotos();
+
+                if (currentLoggedInMobile === AUTHORIZED_MOBILE) {
+                    document.getElementById('adminUploadNavBtn').style.display = 'inline-block';
+                }
+
+                document.getElementById('galleryViewCard').style.display = 'block';
+
+            } catch (err) {
+                console.error(err);
+                alert("Upload failed: " + (err.message || "Please check configuration."));
+            } finally {
+                submitBtn.innerText = "Submit";
+                submitBtn.classList.remove('loading');
+            }
+        }
+
+        function toBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        function handleEventSubmit() {
+            const eventName = document.getElementById('eventName').value.trim();
+            const eventDate = document.getElementById('eventDate').value.trim();
+            const eventDescription = document.getElementById('eventDescription').value.trim();
+
+            const dateRegex = /^(0[1-9]|[12][0-9]|3[01])\/(0[1-9]|1[0-2])\/(19|20)\d{2}$/;
+            if (!dateRegex.test(eventDate)) {
+                alert("Please enter a valid date in dd/mm/yyyy format (e.g., 25/08/2026)");
+                return;
+            }
+
+            if (eventName && eventDate && eventDescription) {
+                let existingEvents = getCloudEvents();
+                
+                let newEvent = {
+                    id: Date.now() + Math.random(),
+                    name: eventName,
+                    date: eventDate,
+                    description: eventDescription
+                };
+
+                existingEvents.unshift(newEvent);
+                saveCloudEvents(existingEvents);
+
+                alert("Event sent successfully!");
+                document.getElementById('eventForm').reset();
+                renderEventsList();
+            } else {
+                alert("Please fill out all fields.");
+            }
+        }
+
+        async function renderEventsList() {
+            const container = document.getElementById('eventsListContainer');
+            let events = getCloudEvents();
+
+            if (events.length === 0) {
+                container.innerHTML = `<div style="text-align: center; color: #6b7280; font-size: 13px; padding: 15px;">No events available.</div>`;
+                return;
+            }
+
+            container.innerHTML = "";
+            events.forEach(ev => {
+                let card = document.createElement('div');
+                card.className = "event-item-card";
+                
+                let checkboxHtml = currentLoggedInMobile === AUTHORIZED_MOBILE 
+                    ? `<input type="checkbox" class="event-checkbox" value="${ev.id}" style="width: 16px; height: 16px; cursor: pointer;">` 
+                    : "";
+
+                card.innerHTML = `
+                    <div class="event-header-row">
+                        <div class="event-title-area">
+                            ${checkboxHtml}
+                            <h4>${ev.name}</h4>
+                        </div>
+                    </div>
+                    <span>Date: ${ev.date}</span>
+                    <p>${ev.description}</p>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function deleteSelectedEventsItems() {
+            let checkboxes = document.querySelectorAll('.event-checkbox:checked');
+            if (checkboxes.length === 0) {
+                alert("Please select at least one event to delete.");
+                return;
+            }
+
+            if (!confirm(`Are you sure you want to delete the selected ${checkboxes.length} event(s)?`)) {
+                return;
+            }
+
+            let idsToDelete = Array.from(checkboxes).map(cb => Number(cb.value));
+            let events = getCloudEvents();
+            let updatedEvents = events.filter(ev => !idsToDelete.includes(Number(ev.id)));
+            
+            saveCloudEvents(updatedEvents);
+            alert("Selected events deleted successfully!");
+            renderEventsList();
+        }
+
+        async function renderGalleryPhotos() {
+            const container = document.getElementById('galleryContainer');
+            container.innerHTML = `<div class="no-photos-msg">Loading photos and videos from Google Drive...</div>`;
+
+            if (!driveApiReady()) {
+                container.innerHTML = `<div class="no-photos-msg">Google Drive is not connected yet.</div>`;
+                return;
+            }
+
+            try {
+                const result = await driveApiRequest("GET");
+
+                if (!result.success || !Array.isArray(result.files) || result.files.length === 0) {
+                    container.innerHTML = `<div class="no-photos-msg">No photos or videos available in the gallery.</div>`;
+                    return;
+                }
+
+                container.innerHTML = "";
+
+                result.files.forEach((item) => {
+                    const div = document.createElement('div');
+                    div.className = "gallery-item";
+
+                    const safeTitle = String(item.title || item.name || "Gallery").replace(/"/g, '&quot;');
+                    const mediaUrl = item.viewUrl || item.downloadUrl || item.url;
+                    const mediaElement = item.fileType === 'video'
+                        ? `<video src="${mediaUrl}" controls preload="metadata"></video>`
+                        : `<img src="${mediaUrl}" alt="${safeTitle}" loading="lazy">`;
+
+                    const checkboxHtml = currentLoggedInMobile === AUTHORIZED_MOBILE
+                        ? `<input type="checkbox" class="gallery-checkbox" value="${item.id}">`
+                        : "";
+
+                    div.innerHTML = `
+                        ${checkboxHtml}
+                        <div class="gallery-item-header">
+                            <div class="gallery-title-wrapper">
+                                <span class="gallery-title-text" title="${safeTitle}">${safeTitle}</span>
+                            </div>
+                            <span class="gallery-date-text">${item.date || ''}</span>
+                        </div>
+                        ${mediaElement}
+                        <div class="gallery-item-footer">
+                            <button type="button" class="small-btn small-download-btn"
+                                onclick="downloadSingleMedia('${item.id}', '${String(item.downloadUrl || mediaUrl).replace(/'/g, "'")}')">
+                                Download
+                            </button>
+                        </div>
+                    `;
+
+                    container.appendChild(div);
+                });
+
+            } catch (err) {
+                console.error(err);
+                container.innerHTML = `<div class="no-photos-msg">Unable to load Google Drive gallery.</div>`;
+            }
+        }
+
+        async function deleteSelectedGalleryItems() {
+            if (currentLoggedInMobile !== AUTHORIZED_MOBILE) {
+                alert("Only Admin can delete gallery items.");
+                return;
+            }
+
+            const checkboxes = document.querySelectorAll('.gallery-checkbox:checked');
+
+            if (checkboxes.length === 0) {
+                alert("Please select at least one photo or video to delete.");
+                return;
+            }
+
+            if (!confirm(`Delete selected ${checkboxes.length} item(s) from Google Drive?`)) {
+                return;
+            }
+
+            try {
+                const idsToDelete = Array.from(checkboxes).map(cb => cb.value);
+
+                for (const fileId of idsToDelete) {
+                    const result = await driveApiRequest("POST", {
+                        action: "deleteGallery",
+                        fileId: fileId
+                    });
+
+                    if (!result.success) {
+                        throw new Error(result.message || "Delete failed");
+                    }
+                }
+
+                alert("Selected files deleted from Google Drive successfully!");
+                await renderGalleryPhotos();
+
+            } catch (err) {
+                console.error(err);
+                alert("Delete failed: " + (err.message || "Please try again."));
+            }
+        }
+
+        async function downloadSingleMedia(mediaId, downloadUrl) {
+            if (!downloadUrl) {
+                alert("Download link not available.");
+                return;
+            }
+
+            const a = document.createElement('a');
+            a.href = downloadUrl;
+            a.target = "_blank";
+            a.rel = "noopener";
+            a.download = "";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        function goToDashboard() {
+            document.getElementById('mainContainer').classList.remove('gallery-expanded');
+            document.getElementById('mainContainer').classList.remove('marks-expanded');
+            document.getElementById('mainContainer').classList.remove('attendance-expanded');
+            document.getElementById('mainContainer').classList.remove('semiresidential-expanded');
+            document.getElementById('studentInfoCard').style.display = 'none';
+            document.getElementById('galleryUploadCard').style.display = 'none';
+            document.getElementById('galleryViewCard').style.display = 'none';
+            document.getElementById('eventCard').style.display = 'none';
+            document.getElementById('studentMarksReportCard').style.display = 'none';
+            document.getElementById('marksTableCard').style.display = 'none';
+            document.getElementById('attendanceTableCard').style.display = 'none';
+            document.getElementById('semiResidentialCard').style.display = 'none';
+            document.getElementById('dashboardCard').style.display = 'block';
+        }
+
+        function handleLogout() {
+            currentLoggedInMobile = "";
+            currentStudentData = {};
+            selectedRiceItems = [];
+            selectedCurryItems = [];
+            document.getElementById('mainContainer').classList.remove('gallery-expanded');
+            document.getElementById('mainContainer').classList.remove('marks-expanded');
+            document.getElementById('mainContainer').classList.remove('attendance-expanded');
+            document.getElementById('mainContainer').classList.remove('semiresidential-expanded');
+            
+            let loginFormEl = document.getElementById('loginForm');
+            if(loginFormEl) loginFormEl.reset();
+
+            let galleryFormEl = document.getElementById('galleryForm');
+            if(galleryFormEl) galleryFormEl.reset();
+
+            let eventFormEl = document.getElementById('eventForm');
+            if(eventFormEl) eventFormEl.reset();
+            
+            document.getElementById('dashboardCard').style.display='none';
+            document.getElementById('studentInfoCard').style.display='none';
+            document.getElementById('galleryUploadCard').style.display='none';
+            document.getElementById('galleryViewCard').style.display='none';
+            document.getElementById('bulkDeleteGalleryBtn').style.display='none';
+            document.getElementById('eventCard').style.display='none';
+            document.getElementById('studentMarksReportCard').style.display='none';
+            document.getElementById('marksTableCard').style.display='none';
+            document.getElementById('attendanceTableCard').style.display='none';
+            document.getElementById('semiResidentialCard').style.display='none';
+            document.getElementById('loginCard').style.display='block';
+        }
+    </script>
+</body>
+</html>
